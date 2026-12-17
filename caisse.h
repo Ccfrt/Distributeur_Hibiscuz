@@ -1,4 +1,4 @@
-// Responsable : Adrien Robiolle
+//  Module Caisse - Responsable : Adrien Robiolle
 #ifndef CAISSE_H
 #define CAISSE_H
 
