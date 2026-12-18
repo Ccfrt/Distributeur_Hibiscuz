@@ -9,7 +9,9 @@ int main()
         {"Expresso", 70 , 10},
         {"chocolat", 120 , 10},
         {"Thé citron", 110 , 10},
-        {"Potage",  180 , 10} };
+        {"Potage",  180 , 10} 
+    };
+}
 
         
     //Boisson Cappuccino = {"Cappuccino" , 80 , 10 };
