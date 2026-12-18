@@ -9,3 +9,12 @@ Distributeur de boissons chaudes en langage C
 | 2. Boissons | `boissons.h/.c` | Structure `Boisson` (nom, prix, stock), catalogue en tableau de structures, menu, stocks. | Tuakiani Tahiata |
 | 3. Interface | `interface.h/.c`, `main.c` | Menus, saisies contrôlées, code propriétaire, déroulé d'une vente, boucle principale. | Nolan Krug |
 | 4. Statistiques | `stats.h/.c` | Tableau 2D des ventes, bilan du jour et de la semaine, recettes. | Loann Bartoli |
+
+## Rôles de l'équipe
+
+| Membre | Rôle | Module |
+|---|---|---|
+| Adrien Robiolle | Chef de projet / développement | Caisse |
+| Tuakiani Tahiata | développement | Boissons |
+| Nolan Krug | développement | Interface |
+| Loann Bartoli | développement | Statistiques |
