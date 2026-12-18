@@ -11,6 +11,9 @@ typedef struct
     int stock[NB_PIECES]; 
 } Caisse;
 
+// permet de donner la valeur en centimes de chaque pièce d'indice i ( 0 à NB_PIECES - 1).
+int caisse_valeur_piece(int i);
+
 // permet de créer une caisse avec les fonds de départ saisis
 Caisse caisse_init(int stock_initial[NB_PIECES]);
 
