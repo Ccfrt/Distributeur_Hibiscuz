@@ -17,12 +17,3 @@ int main()
     //Boisson Chocolat = {"chocolat", 120 , 10};
     //Boisson Thé = {"Thé citron", 110 , 10};
     //Boisson Potage = {"Potage",  180 , 10};
-
-<<<<<<< HEAD
-=======
-int main(){
-    
-    return 0;
-    
->>>>>>> 11c7ac2af612932697876d7b2cd98dcb1e64cb68
-}
