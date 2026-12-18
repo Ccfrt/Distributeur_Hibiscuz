@@ -19,3 +19,11 @@ Distributeur de boissons chaudes en langage C
 | 3. Interface | `interface.h/.c`, `main.c` | Menus, saisies contrôlées, code propriétaire, déroulé d'une vente, boucle principale. | Nolan Krug |
 | 4. Statistiques | `stats.h/.c` | Tableau 2D des ventes, bilan du jour et de la semaine, recettes. | Loann Bartoli |
 
+## Planning
+
+| Échéance | Objectif |
+|---|---|
+| Ven. 18/12 | Jalon 1 : dépôt GitHub, README, les 4 fichiers `.h`, tâches en issues |
+| Dim. 27/12 | Jalon 2 : version étiquetée qui compile et fait une vente complète |
+| Dim. 03/01 | Rendu final : dernière version étiquetée, code, rapport, diaporama |
+| Lun. 04/01 | Soutenance |
