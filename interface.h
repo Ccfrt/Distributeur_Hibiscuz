@@ -3,6 +3,13 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
+// 4 chiifres + \O pour compléter la chaîne
+#define TAILLE_CODE 5
+
+// numéros des choix pour le menu
+#define CHOIX_CAISSE 8
+#define CHOIX_PROPRIETAIRE 9
+
 // affiche le menu des boissons avec leur prix
 void afficher_menu(void);
 
