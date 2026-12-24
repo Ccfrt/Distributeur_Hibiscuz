@@ -9,6 +9,8 @@ typedef struct
 
 }Boisson;
 
+void initialiserCatalogue(Boisson catalogue[]);
+
 //Afficher toutes les boissons
 void afficherCatalogue(Boisson catalogue[], int nbBoissons);
 
