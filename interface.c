@@ -76,10 +76,56 @@ int verifier_code(const char code[TAILLE_CODE])
 {
     char essai[TAILLE_CODE];
 
-    lire_code("Code proprietaire : ", essai);
+    lire_code("Code propriétaire : ", essai);
     if (strcmp(essai, code) == 0) { // strcmp renvoie 0 si les 2 chaînes sont pareilles
         return 1;
     }
     printf("Code incorrect.\n");
     return 0;
+}
+
+// Démarrage du distributeur + remplit le stock:
+
+// cela affiche un montant en centimes sous la forme "1.20 EUR"
+static void afficher_montant(int centimes)
+{
+    printf("%d.%02d EUR", centimes / 100, centimes % 100);
+}
+
+// cela demande un nombre de pièces pour chaque valeur
+static void saisie_pieces(int quantite[NB_PIECES])
+{
+    int i;
+
+    for (i = 0; i < NB_PIECES; i++) {
+        printf("Pièces de ");
+        afficher_montant(caisse_valeur_piece(i));
+        quantite[i] = entier(" : ", 0, 1000);
+    }
+}
+
+// cela ajoute du stock pour toutes les boissons
+static void saisie_stocks(Boisson catalogue[nbBoissons])
+{
+    int i;
+
+    for (i = 0; i < nbBoissons; i++) {
+        printf("%s", catalogue[i].nom);
+        catalogue[i].stock += entier(" (quantité à ajouter) : ", 0, 1000);
+    }
+}
+
+void saisies_controlees(Caisse caisse[], Boisson catalogue[nbBoissons], char code[TAILLE_CODE])
+{
+    int quantite[NB_PIECES];
+
+    printf("***** Mise en service *****\n\n*** Fond de caisse ***\n");
+    saisie_pieces(quantite);
+    caisse_init(caisse, quantite);
+
+    printf("\n*** Stock des boissons ***\n");
+    saisie_stocks(catalogue);
+
+    printf("\n");
+    lire_code("Veuillez choisir le code propriétaire (4 chiffres) : ", code);
 }
