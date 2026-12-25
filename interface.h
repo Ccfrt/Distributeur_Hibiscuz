@@ -3,6 +3,10 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
+#include "boissons.h"
+#include "caisse.h"
+#include "statistiques.h"
+
 // 4 chiifres + \O pour compléter la chaîne
 #define TAILLE_CODE 5
 
