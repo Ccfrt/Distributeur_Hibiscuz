@@ -1,73 +1,82 @@
 // Module Statistiques - Responsable : Loann Bartoli
 #include <stdio.h>
-#include "statistiques.h"
+#include "statistique.h"
 
-// Initialise tous les compteurs globaux à 0
 Statistiques stats_init(void) {
     Statistiques s = {0, 0, 0, 0};
     return s;
 }
 
-// Remet à zéro tout le tableau 2D des ventes [boisson][jour]
-void stats_reset_ventes_2d(int ventes[][STATS_NB_JOURS], int nb_boissons) {
-    for (int i = 0; i < nb_boissons; i++)
-        for (int j = 0; j < STATS_NB_JOURS; j++) ventes[i][j] = 0;
+void stats_reset_ventes_2d(int ventes[][STATS_MAX_BOISSONS], int nb_boissons) {
+    if (nb_boissons <= 0 || nb_boissons > STATS_MAX_BOISSONS) return;
+    for (int j = 0; j < STATS_NB_JOURS; j++)
+        for (int i = 0; i < nb_boissons; i++) ventes[j][i] = 0;
 }
 
-// Enregistre une vente dans la structure et dans le tableau 2D (retourne une copie)
-Statistiques stats_enregistrer_vente(Statistiques s, int ventes[][STATS_NB_JOURS], int nb_boissons,
+Statistiques stats_enregistrer_vente(Statistiques s, int ventes[][STATS_MAX_BOISSONS], int nb_boissons,
                                      int jour, int indice_boisson, int prix_centimes, int rendu_centimes) {
     Statistiques out = s;
-    // Vérifie que le prix, le jour et l'indice de la boisson sont valides (1 = vrai, 0 = faux)
-    int ok = (prix_centimes > 0 && jour >= 0 && jour < STATS_NB_JOURS &&
-              indice_boisson >= 0 && indice_boisson < nb_boissons);
-
-    // Ajoute 1 vente et le prix seulement si ok vaut 1
-    out.total_ventes += ok;
-    out.chiffre_affaires += ok * prix_centimes;
-    // Ajoute la monnaie rendue si elle est positive
-    out.total_rendu += (rendu_centimes > 0) * rendu_centimes;
-    // Incrémente la case [boisson][jour] si ok vaut 1 (sinon ajoute 0 en [0][0])
-    ventes[ok ? indice_boisson : 0][ok ? jour : 0] += ok;
+    int ok = (prix_centimes > 0 && nb_boissons > 0 && nb_boissons <= STATS_MAX_BOISSONS &&
+              jour >= 0 && jour < STATS_NB_JOURS && indice_boisson >= 0 && indice_boisson < nb_boissons);
+    if (ok) {
+        out.total_ventes += 1;
+        out.chiffre_affaires += prix_centimes;
+        ventes[jour][indice_boisson] += 1;
+    }
+    if (rendu_centimes > 0) out.total_rendu += rendu_centimes;
     return out;
 }
 
-// Met à jour le solde avec le total réel de la caisse
 Statistiques stats_sync_caisse(Statistiques s, Caisse c) {
     Statistiques out = s;
     out.solde_caisse = caisse_total(c);
     return out;
 }
 
-// Calcule la part (%) des ventes d'une boisson sur un jour donné
-double stats_part_vente_jour(int ventes[][STATS_NB_JOURS], int nb_boissons, int jour, int indice_boisson) {
+double stats_part_vente_jour(int ventes[][STATS_MAX_BOISSONS], int nb_boissons, int jour, int indice_boisson) {
+    if (jour < 0 || jour >= STATS_NB_JOURS || nb_boissons <= 0 || nb_boissons > STATS_MAX_BOISSONS ||
+        indice_boisson < 0 || indice_boisson >= nb_boissons) return 0.0;
     int somme = 0;
-    for (int i = 0; i < nb_boissons; i++) somme += ventes[i][jour];
-    // Évite la division par zéro s'il n'y a eu aucune vente
-    return somme ? (100.0 * ventes[indice_boisson][jour]) / somme : 0.0;
+    for (int i = 0; i < nb_boissons; i++) somme += ventes[jour][i];
+    return somme ? (100.0 * ventes[jour][indice_boisson]) / somme : 0.0;
 }
 
-// Calcule le nombre total de ventes d'une boisson sur la semaine (de 0 à jour_max - 1)
-int stats_total_boisson_semaine(int ventes[][STATS_NB_JOURS], int jour_max, int indice_boisson) {
+int stats_total_boisson_semaine(int ventes[][STATS_MAX_BOISSONS], int jour_max, int indice_boisson) {
+    if (indice_boisson < 0 || indice_boisson >= STATS_MAX_BOISSONS || jour_max <= 0) return 0;
+    if (jour_max > STATS_NB_JOURS) jour_max = STATS_NB_JOURS;
     int total = 0;
-    for (int j = 0; j < jour_max; j++) total += ventes[indice_boisson][j];
+    for (int j = 0; j < jour_max; j++) total += ventes[j][indice_boisson];
     return total;
 }
 
-// Affiche le bilan d'un jour donné (en euros/centimes + détail par boisson et top)
-void stats_afficher_jour(Statistiques s, Boisson catalogue[], int nb_boissons, int ventes[][STATS_NB_JOURS], int jour) {
+void stats_afficher_jour(Statistiques s, Boisson catalogue[], int nb_boissons, int ventes[][STATS_MAX_BOISSONS], int jour) {
+    if (jour < 0 || jour >= STATS_NB_JOURS || nb_boissons <= 0 || nb_boissons > STATS_MAX_BOISSONS) return;
     int top = 0, total = 0;
     printf("Jour %d | CA %d,%02d | Rendu %d,%02d | Caisse %d,%02d\n",
            jour + 1, s.chiffre_affaires / 100, s.chiffre_affaires % 100,
            s.total_rendu / 100, s.total_rendu % 100, s.solde_caisse / 100, s.solde_caisse % 100);
     for (int i = 0; i < nb_boissons; i++) {
-        total += ventes[i][jour];
-        // Garde l'indice de la boisson la plus vendue du jour
-        top = (ventes[i][jour] > ventes[top][jour]) ? i : top;
-        printf("  %s : %d (%.1f%%)\n", catalogue[i].nom, ventes[i][jour],
+        total += ventes[jour][i];
+        if (ventes[jour][i] > ventes[jour][top]) top = i;
+        printf("  %s : %d (%.1f%%)\n", catalogue[i].nom, ventes[jour][i],
                stats_part_vente_jour(ventes, nb_boissons, jour, i));
     }
-    printf("Total : %d | Top : %s (%d)\n", total, catalogue[top].nom, ventes[top][jour]);
+    if (total > 0) printf("Total : %d | Top : %s (%d)\n", total, catalogue[top].nom, ventes[jour][top]);
 }
 
-// Affiche le bilan de la semaine (ventes par jour, total par boisson
+void stats_afficher_semaine(Statistiques s, Boisson catalogue[], int nb_boissons, int ventes[][STATS_MAX_BOISSONS]) {
+    if (nb_boissons <= 0 || nb_boissons > STATS_MAX_BOISSONS) return;
+    int top = 0, total = 0, totaux[STATS_MAX_BOISSONS] = {0};
+    printf("Semaine (total %d)\n", s.total_ventes);
+    for (int i = 0; i < nb_boissons; i++) {
+        printf("  %s : ", catalogue[i].nom);
+        for (int j = 0; j < STATS_NB_JOURS; j++) {
+            printf("J%d=%d ", j + 1, ventes[j][i]);
+            totaux[i] += ventes[j][i];
+        }
+        total += totaux[i];
+        if (totaux[i] > totaux[top]) top = i;
+        printf("| %d\n", totaux[i]);
+    }
+    if (total > 0) printf("Total : %d | Top : %s (%d)\n", total, catalogue[top].nom, totaux[top]);
+}
