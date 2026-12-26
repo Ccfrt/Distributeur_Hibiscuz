@@ -74,7 +74,7 @@ void stats_afficher(Statistiques s, const char * const noms[], const int ventes[
     // Titre souligne via codes ANSI, comme dans caisse_afficher_etat().
     printf("\033[1;4mStatistiques :\033[0m\n");
     printf("Boissons vendues : %d\n", s.total_ventes);
-    // Affichage entier en euros + 2 chiffres pour les centimes (evite les flottants).
+    // Affichage entier en euros + 2 chiffres pour les centimes 
     printf("Chiffre d'affaires : %d,%02d euros\n", s.chiffre_affaires / 100, s.chiffre_affaires % 100);
     printf("Total rendu : %d,%02d euros\n", s.total_rendu / 100, s.total_rendu % 100);
     printf("Solde caisse : %d,%02d euros\n", s.solde_caisse / 100, s.solde_caisse % 100);
