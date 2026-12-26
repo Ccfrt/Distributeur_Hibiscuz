@@ -7,7 +7,7 @@ typedef struct {
     int chiffre_affaires;         // Recettes totales en centimes
     int total_rendu;            // Total rendu aux clients en centimes
     int solde_caisse;           // Montant actuel en caisse en centimes
-    int indice_boisson_top;     // Indice de la boisson la plus vendue (-1 si aucune)
+    int indice_boisson_top;     // Indice de la boisson la plus vendue 
 } Statistiques;
 
 // Initialise une structure Statistiques à zéro
