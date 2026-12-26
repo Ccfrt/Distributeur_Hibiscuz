@@ -208,8 +208,7 @@ static void afficher_pieces(const int pieces[NB_PIECES])
     }
 }
 
-void deroule_vente(Caisse caisse[], Boisson catalogue[nbBoissons],
-                    Stats stats[], int i)
+void deroule_vente(Caisse caisse[], Boisson catalogue[nbBoissons], Stats stats[], int i)
 {
     int inserees[NB_PIECES] = {0};
     int rendu[NB_PIECES] = {0};
@@ -250,4 +249,31 @@ void deroule_vente(Caisse caisse[], Boisson catalogue[nbBoissons],
         printf("Votre monnaie :\n");
         afficher_pieces(rendu);
     }
+}
+
+// Le menu propriétaire :
+
+int code_proprietaire(Caisse caisse[], Boisson catalogue[NB_BOISSONS], Stats stats[])
+{
+    int quantites[NB_PIECES];
+    int choix;
+
+    do {
+        printf("\n***** Menu proprietaire *****\n");
+        printf("1. Recharger le distributeur\n2. Terminer la journee\n");
+        printf("3. Eteindre le distributeur\n0. Retour\n");
+        choix = entier("Votre choix : ", 0, 3);
+
+        if (choix == 1) {
+            printf("\n*** Pièces à ajouter ***\n");
+            saisie_pieces(quantites);
+            caisse_retirer(caisse, quantites);
+            printf("\n*** Boissons à ajouter ***\n");
+            saisie_stocks(catalogue);
+        } else if (choix == 2) {
+            stats_afficher(stats, catalogue); // fonction du module statistiques
+        }
+    } while (choix != 0 && choix != 3);
+
+    return choix == 3;
 }
