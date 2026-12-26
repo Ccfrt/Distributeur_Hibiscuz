@@ -129,3 +129,125 @@ void saisies_controlees(Caisse caisse[], Boisson catalogue[nbBoissons], char cod
     printf("\n");
     lire_code("Veuillez choisir le code propriétaire (4 chiffres) : ", code);
 }
+
+// Menu principal + déroulé d'une vente :
+
+int afficher_menu(const Boisson catalogue[nbBoissons])
+{
+    int choix;
+
+    while (1) {
+        printf("\n=== Distributeur de boissons ===\n");
+        afficherCatalogue(catalogue); // fonction du module boisson qui affiche le menu des boissons
+        printf("%d. Etat de la caisse\n", CHOIX_CAISSE);
+        printf("%d. Menu propriétaire\n", CHOIX_PROPRIETAIRE);
+
+        choix = entier("Votre choix : ", 1, CHOIX_PROPRIETAIRE);
+
+        // 6 et 7 sont dans les bornes mais ça correspond à rien
+        if (choix <= NbBoissons || choix >= CHOIX_CAISSE) {
+            return choix;
+        }
+        printf("Erreur : ce choix n'existe pas.\n");
+    }
+}
+
+// cela return l'indice i de la pièce de la valeur correspondante ou -1 si c'est refusé
+static int chercher_piece(int valeur)
+{
+    int i;
+
+    for (i = 0; i < NB_PIECES; i++) {
+        if (caisse_valeur_piece(i) == valeur) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+
+// cela fait payer le client pièce par pièce ('inserees' compte chauqe pièce insérée) puis return le total reçu (ou -1 si le client a annulé)
+
+static int caisse_encaisser(int prix, int inserees[NB_PIECES])
+{
+    int total = 0;
+    int valeur, i;
+
+    printf("Pièces acceptées (en centimes) : 200, 100, 50, 20, 10, 5. Tapez 0 pour annuler.\n");
+
+    while (total < prix) {
+        printf("Reste à payer : ");
+        afficher_montant(prix - total);
+        valeur = entier("\nInsérez une pièce : ", 0, 200);
+
+        if (valeur == 0) {
+            return -1;
+        }
+        i = chercher_piece(valeur);
+        if (i < 0) {
+            printf("Pièce refusée.\n");
+        } else {
+            inserees[i]++;
+            total += valeur;
+        }
+    }
+    return total;
+}
+
+// cela affiche les pièces que le distributeur rend au client
+static void afficher_pieces(const int pieces[NB_PIECES])
+{
+    int i;
+
+    for (i = 0; i < NB_PIECES; i++) {
+        if (pieces[i] > 0) {
+            printf("  %d x ", pieces[i]);
+            afficher_montant(caisse_valeur_piece(i));
+            printf("\n");
+        }
+    }
+}
+
+void deroule_vente(Caisse caisse[], Boisson catalogue[nbBoissons],
+                    Stats stats[], int i)
+{
+    int inserees[NB_PIECES] = {0};
+    int rendu[NB_PIECES] = {0};
+    Caisse essai[1];
+    int total;
+
+    if (catalogue[i].stock <= 0) {
+        printf("Cette boisson est en rupture de stock.\n");
+        return;
+    }
+
+    total = caisse_encaisser(catalogue[i].prix, inserees);
+    if (total < 0) {
+        printf("La vente a été annulée. Pièces rendues :\n");
+        afficher_pieces(inserees);
+        return;
+    }
+
+    
+// cela ajoute une copie de la caisse : la caisse d'origine n'est pas modifiée si le rendu est finalement impossible  
+    essai[0] = caisse[0];
+    caisse_ajouter(essai, inserees);
+
+    if (!caisse_calculer_rendu(essai, total - catalogue[i].prix, rendu)) {
+        printf("Impossible de rendre la monnaie. Vous êtes remboursé(e) :\n");
+        afficher_pieces(inserees);
+        return;
+    }
+
+    // la vente est terminée donc on met à jour la caisse, le stock et les statistiques
+    caisse_retirer(essai, rendu);
+    caisse[0] = essai[0];
+    catalogue[i].stock--;
+    stats_enregistrer_vente(stats, i);
+
+    printf("Voici votre %s !\n", catalogue[i].nom);
+    if (total > catalogue[i].prix) {
+        printf("Votre monnaie :\n");
+        afficher_pieces(rendu);
+    }
+}
