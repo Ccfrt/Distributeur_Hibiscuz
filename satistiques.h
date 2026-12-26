@@ -1,6 +1,6 @@
 // Module Statistiques - Responsable : Loann Bartoli
-#ifndef STATISTIQUE_H
-#define STATISTIQUE_H
+#ifndef STATISTIQUES_H
+#define STATISTIQUES_H
 #include "caisse.h"
 #include "boissons.h"
 
