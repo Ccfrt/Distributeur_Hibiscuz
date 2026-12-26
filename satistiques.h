@@ -4,6 +4,9 @@
 #include "caisse.h"
 #include "boissons.h"
 
+#define STATS_NB_JOURS 7
+#define STATS_MAX_BOISSONS 64
+
 // Résumé global des ventes et de la caisse
 typedef struct {
     int total_ventes;      // Nombre total de boissons vendues
