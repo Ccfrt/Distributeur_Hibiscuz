@@ -7,7 +7,7 @@
 #include "caisse.h"
 #include "statistiques.h"
 
-// 4 chiifres + \O pour compléter la chaîne
+// 4 chiffres + \O pour compléter la chaîne
 #define TAILLE_CODE 5
 
 // numéros des choix pour le menu
@@ -21,19 +21,19 @@ int entier(const char message[], int min, int max);
 void lire_code(const char message[], char code[]);
 
 // au démarrage : saisir le fond de caisse, les stocks et le code propriétaire
-void saisies_controlees(Caisse caisse[], Boisson catalogue[nbBoissons], char code[TAILLE_CODE]);
+void saisies_controlees(Caisse caisse[], Boisson catalogue[], char code[TAILLE_CODE]);
 
 // 
 int verifier_code(const char[TAILLE_CODE]);
 
 // affiche le menu + donne le choix du client
-int afficher_menu(const Boisson catalogue[nbBoissons]);
+int afficher_menu(Boisson catalogue[]);
 
-// vente de la boisson d'indice i : de 0 à nbBpissons-1
-void deroule_vente(Caisse caisse[], Boisson catalogue[nbBoissons], Statistiques stats[], int i);
+// vente de la boisson d'indice i : de 0 à NB_BOISSONS - 1
+void deroule_vente(Caisse caisse[], Boisson catalogue[], Statistiques stats[], int i, int ventes[][STATS_MAX_BOISSONS], int jour);
 
 // menu du propriétaire : s'il faut arrêter le distributeur, renvoie 1 sinon 0
-int code_proprietaire(Caisse caisse[], Boisson catalogue[nbBoissons], Statistiques stat[]);
+int code_proprietaire(Caisse caisse[], Boisson catalogue[], Statistiques stat[], int ventes[][STATS_MAX_BOISSONS], int jour);
 
 
 #endif

@@ -86,10 +86,10 @@ int verifier_code(const char code[TAILLE_CODE])
 
 // Démarrage du distributeur + remplit le stock:
 
-// cela affiche un montant en centimes sous la forme "1.20 EUR"
+// cela affiche un montant en centimes sous la forme "1.20 euros"
 static void afficher_montant(int centimes)
 {
-    printf("%d.%02d EUR", centimes / 100, centimes % 100);
+    printf("%d.%02d euros", centimes / 100, centimes % 100);
 }
 
 // cela demande un nombre de pièces pour chaque valeur
@@ -105,23 +105,23 @@ static void saisie_pieces(int quantite[NB_PIECES])
 }
 
 // cela ajoute du stock pour toutes les boissons
-static void saisie_stocks(Boisson catalogue[nbBoissons])
+static void saisie_stocks(Boisson catalogue[])
 {
     int i;
 
-    for (i = 0; i < nbBoissons; i++) {
+    for (i = 0; i < NB_BOISSONS; i++) {
         printf("%s", catalogue[i].nom);
         catalogue[i].stock += entier(" (quantité à ajouter) : ", 0, 1000);
     }
 }
 
-void saisies_controlees(Caisse caisse[], Boisson catalogue[nbBoissons], char code[TAILLE_CODE])
+void saisies_controlees(Caisse caisse[], Boisson catalogue[], char code[TAILLE_CODE])
 {
     int quantite[NB_PIECES];
 
     printf("***** Mise en service *****\n\n*** Fond de caisse ***\n");
     saisie_pieces(quantite);
-    caisse_init(caisse, quantite);
+    caisse[0] = caisse_init(quantite);
 
     printf("\n*** Stock des boissons ***\n");
     saisie_stocks(catalogue);
@@ -132,20 +132,20 @@ void saisies_controlees(Caisse caisse[], Boisson catalogue[nbBoissons], char cod
 
 // Menu principal + déroulé d'une vente :
 
-int afficher_menu(const Boisson catalogue[nbBoissons])
+int afficher_menu(Boisson catalogue[])
 {
     int choix;
 
     while (1) {
         printf("\n=== Distributeur de boissons ===\n");
-        afficherCatalogue(catalogue); // fonction du module boisson qui affiche le menu des boissons
+        afficherCatalogue(catalogue, NB_BOISSONS); // fonction du module boisson qui affiche le menu des boissons
         printf("%d. Etat de la caisse\n", CHOIX_CAISSE);
         printf("%d. Menu propriétaire\n", CHOIX_PROPRIETAIRE);
 
         choix = entier("Votre choix : ", 1, CHOIX_PROPRIETAIRE);
 
         // 6 et 7 sont dans les bornes mais ça correspond à rien
-        if (choix <= NbBoissons || choix >= CHOIX_CAISSE) {
+        if (choix <= NB_BOISSONS || choix >= CHOIX_CAISSE) {
             return choix;
         }
         printf("Erreur : ce choix n'existe pas.\n");
@@ -168,7 +168,7 @@ static int chercher_piece(int valeur)
 
 // cela fait payer le client pièce par pièce ('inserees' compte chauqe pièce insérée) puis return le total reçu (ou -1 si le client a annulé)
 
-static int caisse_encaisser(int prix, int inserees[NB_PIECES])
+static int faire_payer(int prix, int inserees[NB_PIECES])
 {
     int total = 0;
     int valeur, i;
@@ -208,7 +208,7 @@ static void afficher_pieces(const int pieces[NB_PIECES])
     }
 }
 
-void deroule_vente(Caisse caisse[], Boisson catalogue[nbBoissons], Stats stats[], int i)
+void deroule_vente(Caisse caisse[], Boisson catalogue[], Stats stats[], int i, int ventes[][STATS_MAX_BOISSONS], int jour)
 {
     int inserees[NB_PIECES] = {0};
     int rendu[NB_PIECES] = {0};
@@ -220,7 +220,7 @@ void deroule_vente(Caisse caisse[], Boisson catalogue[nbBoissons], Stats stats[]
         return;
     }
 
-    total = caisse_encaisser(catalogue[i].prix, inserees);
+    total = faire_payer(catalogue[i].prix, inserees);
     if (total < 0) {
         printf("La vente a été annulée. Pièces rendues :\n");
         afficher_pieces(inserees);
@@ -229,20 +229,22 @@ void deroule_vente(Caisse caisse[], Boisson catalogue[nbBoissons], Stats stats[]
 
     
 // cela ajoute une copie de la caisse : la caisse d'origine n'est pas modifiée si le rendu est finalement impossible  
-    essai[0] = caisse[0];
-    caisse_ajouter(essai, inserees);
+    essai[0] = caisse_encaisser(essai[0], inserees);
 
-    if (!caisse_calculer_rendu(essai, total - catalogue[i].prix, rendu)) {
+    if (!caisse_calculer_rendu(essai[0], total - catalogue[i].prix, rendu)) {
         printf("Impossible de rendre la monnaie. Vous êtes remboursé(e) :\n");
         afficher_pieces(inserees);
         return;
     }
 
     // la vente est terminée donc on met à jour la caisse, le stock et les statistiques
-    caisse_retirer(essai, rendu);
+    essai[0] = caisse_retirer(essai[0], rendu);
     caisse[0] = essai[0];
     catalogue[i].stock--;
-    stats_enregistrer_vente(stats, i);
+    stats[0] = stats_enregistrer_vente(stats[0], ventes, NB_BOISSONS, jour, i,
+                                       catalogue[i].prix, total - catalogue[i].prix);
+    
+    stats[0] = stats_sync_caisse(stats[0], caisse[0]);
 
     printf("Voici votre %s !\n", catalogue[i].nom);
     if (total > catalogue[i].prix) {
@@ -253,7 +255,7 @@ void deroule_vente(Caisse caisse[], Boisson catalogue[nbBoissons], Stats stats[]
 
 // Le menu propriétaire :
 
-int code_proprietaire(Caisse caisse[], Boisson catalogue[NB_BOISSONS], Stats stats[])
+int code_proprietaire(Caisse caisse[], Boisson catalogue[], Statistiques stats[], int ventes[][STATS_MAX_BOISSONS], int jour[])
 {
     int quantites[NB_PIECES];
     int choix;
@@ -267,11 +269,14 @@ int code_proprietaire(Caisse caisse[], Boisson catalogue[NB_BOISSONS], Stats sta
         if (choix == 1) {
             printf("\n*** Pièces à ajouter ***\n");
             saisie_pieces(quantites);
-            caisse_retirer(caisse, quantites);
+            caisse[0] = caisse_encaisser(caisse[0], quantites);
+            stats[0] = stats_sync_caisse(stats[0], caisse[0]);
             printf("\n*** Boissons à ajouter ***\n");
             saisie_stocks(catalogue);
         } else if (choix == 2) {
-            stats_afficher(stats, catalogue); // fonction du module statistiques
+            stats_afficher_jour(stats[0], catalogue, NB_BOISSONS, ventes, jour[0]);
+            stats_afficher_semaine(stats[0], catalogue, NB_BOISSONS, ventes);
+            if (jour[0] < STATS_NB_JOURS - 1) jour[0]++;
         }
     } while (choix != 0 && choix != 3);
 
