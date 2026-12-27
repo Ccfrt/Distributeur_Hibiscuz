@@ -57,7 +57,7 @@ void lire_code(const char message[], char code[TAILLE_CODE])
     while (1) {
         printf("%s", message);
 
-        if (scanf("%4s", code) == EOF) { // 4 caractères au minimum
+        if (scanf("%4s", code) == EOF) { // 4 caractères au maximum
             fin_saisie();
         } else {
             valide = vider_ligne() && strlen(code) == TAILLE_CODE - 1;
@@ -86,10 +86,10 @@ int verifier_code(const char code[TAILLE_CODE])
 
 // Démarrage du distributeur + remplit le stock:
 
-// cela affiche un montant en centimes sous la forme "1.20 euros"
+// cela affiche un montant en centimes sous la forme "1,20 euros"
 static void afficher_montant(int centimes)
 {
-    printf("%d.%02d euros", centimes / 100, centimes % 100);
+    printf("%d,%02d euros", centimes / 100, centimes % 100);
 }
 
 // cela demande un nombre de pièces pour chaque valeur
@@ -208,7 +208,7 @@ static void afficher_pieces(const int pieces[NB_PIECES])
     }
 }
 
-void deroule_vente(Caisse caisse[], Boisson catalogue[], Stats stats[], int i, int ventes[][STATS_MAX_BOISSONS], int jour)
+void deroule_vente(Caisse caisse[], Boisson catalogue[], Statistiques stats[], int i, int ventes[][STATS_MAX_BOISSONS], int jour)
 {
     int inserees[NB_PIECES] = {0};
     int rendu[NB_PIECES] = {0};
@@ -229,7 +229,7 @@ void deroule_vente(Caisse caisse[], Boisson catalogue[], Stats stats[], int i, i
 
     
 // cela ajoute une copie de la caisse : la caisse d'origine n'est pas modifiée si le rendu est finalement impossible  
-    essai[0] = caisse_encaisser(essai[0], inserees);
+    essai[0] = caisse_encaisser(caisse[0], inserees);
 
     if (!caisse_calculer_rendu(essai[0], total - catalogue[i].prix, rendu)) {
         printf("Impossible de rendre la monnaie. Vous êtes remboursé(e) :\n");

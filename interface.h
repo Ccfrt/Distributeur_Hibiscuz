@@ -7,7 +7,7 @@
 #include "caisse.h"
 #include "statistiques.h"
 
-// 4 chiffres + \O pour compléter la chaîne
+// 4 chiffres + \0 pour compléter la chaîne
 #define TAILLE_CODE 5
 
 // numéros des choix pour le menu
@@ -33,7 +33,7 @@ int afficher_menu(Boisson catalogue[]);
 void deroule_vente(Caisse caisse[], Boisson catalogue[], Statistiques stats[], int i, int ventes[][STATS_MAX_BOISSONS], int jour);
 
 // menu du propriétaire : s'il faut arrêter le distributeur, renvoie 1 sinon 0
-int code_proprietaire(Caisse caisse[], Boisson catalogue[], Statistiques stat[], int ventes[][STATS_MAX_BOISSONS], int jour);
+int code_proprietaire(Caisse caisse[], Boisson catalogue[], Statistiques stat[], int ventes[][STATS_MAX_BOISSONS], int jour[]);
 
 
 #endif
