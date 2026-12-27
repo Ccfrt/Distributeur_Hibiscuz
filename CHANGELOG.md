@@ -16,6 +16,11 @@ Première version qui compile et réalise une vente complète.
 - Le menu propriétaire et l'état de la caisse (choix 8 et 9) ne sont pas encore accessibles depuis le programme
 - Le fond de caisse et les stocks sont fixes au démarrage (pas de saisie)
 
+## v0.2 - 27/12/2026
+
+### Corrigé
+- Interface : avertissement de compilation sur `lire_code` (prototype et définition identiques)
+
 ### Prévu pour la v1.0
 - Boucle principale qui ne s'arrête qu'avec le code propriétaire
 - Saisie du fond de caisse, des stocks et du code au démarrage
