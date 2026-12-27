@@ -18,7 +18,7 @@
 int entier(const char message[], int min, int max);
 
 // lis un code de 4 chiffres
-void lire_code(const char message[], char code[]);
+void lire_code(const char message[], char code[TAILLE_CODE]);
 
 // au démarrage : saisir le fond de caisse, les stocks et le code propriétaire
 void saisies_controlees(Caisse caisse[], Boisson catalogue[], char code[TAILLE_CODE]);
