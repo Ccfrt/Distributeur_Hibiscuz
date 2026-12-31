@@ -12,8 +12,9 @@ static int vider_ligne(void)
     int c;
     int propre = 1;
 
-    while ((c = getchar()) != '\n' && c != EOF) {
-        if (!isspace(c)) {
+    // getchar renvoie un int, différencié de EOF (stdio.h)
+    while ((c = getchar()) != '\n' && c != EOF) { // EOF indique qu'il n'y a plus de caractères (stdio.h)
+        if (!isspace(c)) { // isspace est vrai s'il y a un espace (ctype.h) + ! signifie non
             propre = 0;
         }
     }
@@ -25,10 +26,10 @@ static void fin_saisie(void)
 {
     static int fins = 0; // prend cette valeur à chaque utilisation
 
-    clearerr(stdin);
+    clearerr(stdin); // clearerr efface l'état de fin_saisie de stdin (= le clavier) afin que scanf le lise de nouveau
     fins++;
     if (fins >= 1000) { // pour éviter une boucle infinie
-        exit(EXIT_FAILURE);
+        exit(EXIT_FAILURE); // exit permet d'arrêter le programme + EXIT_FAILURE précise que c'est à cause d'un problème (stdlib.h)
     }
 }
 
@@ -42,7 +43,7 @@ int entier(const char message[], int min, int max)
 
         if (lus == EOF) {
             fin_saisie();
-        } else if (vider_ligne() && lus == 1
+        } else if (vider_ligne() && lus == 1 // vider_ligne est appelée avant les autres tests pour que la ligne soit vidée même si la saisie est mauvaise
                    && valeur >= min && valeur <= max) {
             return valeur;
         }
@@ -57,13 +58,13 @@ void lire_code(const char message[], char code[TAILLE_CODE])
     while (1) {
         printf("%s", message);
 
-        if (scanf("%4s", code) == EOF) { // 4 caractères au maximum
+        if (scanf("%4s", code) == EOF) { // 4 caractères au maximum + \0 (caractère nul)
             fin_saisie();
         } else {
-            valide = vider_ligne() && strlen(code) == TAILLE_CODE - 1;
+            valide = vider_ligne() && strlen(code) == TAILLE_CODE - 1; // strlen compte les caractères sans le \0 (string.h)
             for (i = 0; valide && i < TAILLE_CODE - 1; i++) {
-                valide = isdigit((unsigned char)code[i]) != 0;
-            }
+                valide = isdigit((unsigned char)code[i]) != 0; // isdigit est vrai si le caractère est un chiffre (ctype.h) 
+            } // unsigned char prend les valeurs de 0 à 255 (table ASCII)
             if (valide) {
                 return;
             }
@@ -77,7 +78,8 @@ int verifier_code(const char code[TAILLE_CODE])
     char essai[TAILLE_CODE];
 
     lire_code("Code propriétaire : ", essai);
-    if (strcmp(essai, code) == 0) { // strcmp renvoie 0 si les 2 chaînes sont pareilles
+    if (strcmp(essai, code) == 0) { // strcmp permet de comparer deux chaînes, c'est comme == mais pour les caractères (string.h)
+        // strcmp renvoie 0 si les 2 chaînes sont pareilles
         return 1;
     }
     printf("Code incorrect.\n");
@@ -89,7 +91,7 @@ int verifier_code(const char code[TAILLE_CODE])
 // cela affiche un montant en centimes sous la forme "1,20 euros"
 static void afficher_montant(int centimes)
 {
-    printf("%d,%02d euros", centimes / 100, centimes % 100);
+    printf("%d,%02d euros", centimes / 100, centimes % 100); // les euros + le reste en centimes
 }
 
 // cela demande un nombre de pièces pour chaque valeur
@@ -110,7 +112,7 @@ static void saisie_stocks(Boisson catalogue[])
     int i;
 
     for (i = 0; i < NB_BOISSONS; i++) {
-        printf("%s", catalogue[i].nom);
+        printf("%s", catalogue[i].nom); // le point donne accès au champ nom de la structure
         catalogue[i].stock += entier(" (quantité à ajouter) : ", 0, 1000);
     }
 }
@@ -121,7 +123,7 @@ void saisies_controlees(Caisse caisse[], Boisson catalogue[], char code[TAILLE_C
 
     printf("***** Mise en service *****\n\n*** Fond de caisse ***\n");
     saisie_pieces(quantite);
-    caisse[0] = caisse_init(quantite);
+    caisse[0] = caisse_init(quantite); // caisse_init donne une caisse neuve que l'on met dans caisse[0] (module caisse.h)
 
     printf("\n*** Stock des boissons ***\n");
     saisie_stocks(catalogue);
@@ -210,7 +212,7 @@ static void afficher_pieces(const int pieces[NB_PIECES])
 
 void deroule_vente(Caisse caisse[], Boisson catalogue[], Statistiques stats[], int i, int ventes[][STATS_MAX_BOISSONS], int jour)
 {
-    int inserees[NB_PIECES] = {0};
+    int inserees[NB_PIECES] = {0}; // {0} met toutes les cases du tableau à 0
     int rendu[NB_PIECES] = {0};
     Caisse essai[1];
     int total;
@@ -240,9 +242,8 @@ void deroule_vente(Caisse caisse[], Boisson catalogue[], Statistiques stats[], i
     // la vente est terminée donc on met à jour la caisse, le stock et les statistiques
     essai[0] = caisse_retirer(essai[0], rendu);
     caisse[0] = essai[0];
-    catalogue[i].stock--;
-    stats[0] = stats_enregistrer_vente(stats[0], ventes, NB_BOISSONS, jour, i,
-                                       catalogue[i].prix, total - catalogue[i].prix);
+    catalogue[i].stock--; // retire une boisson du stock
+    stats[0] = stats_enregistrer_vente(stats[0], ventes, NB_BOISSONS, jour, i, catalogue[i].prix, total - catalogue[i].prix);
     
     stats[0] = stats_sync_caisse(stats[0], caisse[0]);
 
@@ -255,6 +256,7 @@ void deroule_vente(Caisse caisse[], Boisson catalogue[], Statistiques stats[], i
 
 // Le menu propriétaire :
 
+// cela affiche le bilan avant de passer au jour suivant
 int code_proprietaire(Caisse caisse[], Boisson catalogue[], Statistiques stats[], int ventes[][STATS_MAX_BOISSONS], int jour[])
 {
     int quantites[NB_PIECES];
@@ -278,7 +280,7 @@ int code_proprietaire(Caisse caisse[], Boisson catalogue[], Statistiques stats[]
             stats_afficher_semaine(stats[0], catalogue, NB_BOISSONS, ventes);
             if (jour[0] < STATS_NB_JOURS - 1) jour[0]++;
         }
-    } while (choix != 0 && choix != 3);
+    } while (choix != 0 && choix != 3); 
 
     return choix == 3;
 }
