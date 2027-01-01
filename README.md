@@ -33,6 +33,6 @@ Distributeur de boissons chaudes en langage C
 | fichier | description de l'aide |
 |---|---|
 | boissons.c | aide a la rédaction de ajouterStock, retirerStock, verifierStock et rechercherBoisson |
-| README.md | aide a la mise en page du .md uniquement |
+| README.md | aide a la mise en page du .md |
 
 (NB : l'IA a également été quelques fois utilisée afin de comprendre certaines notions mais n'est pas intervenue directement dans le code plus que décrit au dessus) 
