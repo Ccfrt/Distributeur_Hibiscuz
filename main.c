@@ -21,7 +21,7 @@ int main(void)
     initialiserCatalogue(catalogue);
     stats[0] = stats_init();
     stats_reset_ventes_2d(ventes, NB_BOISSONS);
-    initialiser_machine(caisse, catalogue, code);
+    saisies_controlees(caisse, catalogue, code);
 
     // Boucle de la vente (arrêtable par la propriétaire) :
     while (!arret) {
@@ -36,7 +36,7 @@ int main(void)
                 arret = code_proprietaire(caisse, catalogue, stats, ventes, jour);
             }
         } else {
-            vendre_boisson(caisse, catalogue, stats, ventes, jour[0], choix - 1);
+            deroule_vente(caisse, catalogue, stats, ventes, jour[0], choix - 1);
         }
     }
 
