@@ -15,11 +15,11 @@
 
 void initialiserCatalogue(Boisson catalogue[])
 {
-    catalogue[0] = ( Boisson ){"Cappuccino" , 80 , 20};
-    catalogue[1] = ( Boisson ){"Expresso" , 70 , 20};
-    catalogue[2] = ( Boisson ){"Chocolat" , 120 , 20};
-    catalogue[3] = ( Boisson ){"Thé citron" , 110 , 20};
-    catalogue[4] = ( Boisson ){"Potage" , 180 , 20};
+    catalogue[0] = ( Boisson ){"Cappuccino" , 80 , 0};
+    catalogue[1] = ( Boisson ){"Expresso" , 70 , 0};
+    catalogue[2] = ( Boisson ){"Chocolat" , 120 , 0};
+    catalogue[3] = ( Boisson ){"Thé citron" , 110 , 0};
+    catalogue[4] = ( Boisson ){"Potage" , 180 , 0};
 
 }
 
