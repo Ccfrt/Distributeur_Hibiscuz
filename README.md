@@ -27,3 +27,12 @@ Distributeur de boissons chaudes en langage C
 | Dim. 27/12 | Jalon 2 : version étiquetée qui compile et fait une vente complète |
 | Dim. 03/01 | Rendu final : dernière version étiquetée, code, rapport, diaporama |
 | Lun. 04/01 | Soutenance |
+
+## utilisation de L'IA
+
+| fichier | description de l'aide |
+|---|---|
+| boissons.c | aide a la rédaction de ajouterStock, retirerStock, verifierStock et rechercherBoisson |
+| README.md | aide a la mise en page du .md |
+
+(NB : l'IA a également été quelques fois utilisée afin de comprendre certaines notions mais n'est pas intervenue directement dans le code plus que décrit au dessus) 
